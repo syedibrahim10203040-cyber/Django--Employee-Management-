@@ -1,0 +1,1212 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Employee Management{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="dashboard-header">
+            <div class="floating-particles">
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+            </div>
+            <h1 class="dashboard-title">
+                <span class="dashboard-word" style="animation-delay: 0s;">Executive</span>
+                <span class="dashboard-word" style="animation-delay: 0.3s;">Dashboard</span>
+                <i class="fas fa-tachometer-alt me-3 dashboard-icon"></i>
+            </h1>
+            <p class="dashboard-subtitle">Real-time insights into your workforce</p>
+            <div class="dashboard-wave">
+                <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                    <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" fill="#FFFFFF"></path>
+                    <path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5" fill="#FFFFFF"></path>
+                    <path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" fill="#FFFFFF"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Metrics Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="metric-card metric-card-primary">
+            <div class="metric-card-body">
+                <div class="metric-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-number" data-target="{{ total_employees }}">0</div>
+                    <div class="metric-label">Total Employees</div>
+                    <div class="metric-change positive">
+                        <i class="fas fa-arrow-up"></i> {{ growth_percentage }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="metric-card metric-card-success">
+            <div class="metric-card-body">
+                <div class="metric-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-number" data-target="{{ active_employees }}">0</div>
+                    <div class="metric-label">Active Employees</div>
+                    <div class="metric-progress">
+                        <div class="progress">
+                            <div class="progress-bar bg-success" style="width: {% widthratio active_employees total_employees 100 %}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="metric-card metric-card-warning">
+            <div class="metric-card-body">
+                <div class="metric-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-number" data-target="{{ salary_stats.avg_salary|floatformat:0 }}">0</div>
+                    <div class="metric-label">Avg Salary</div>
+                    <div class="metric-subtext">${{ salary_stats.total_payroll|floatformat:0 }} total payroll</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="metric-card metric-card-info">
+            <div class="metric-card-body">
+                <div class="metric-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <div class="metric-content">
+                    <div class="metric-number" data-target="{{ current_month_hires }}">0</div>
+                    <div class="metric-label">New Hires</div>
+                    <div class="metric-subtext">This month</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-4">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5 class="chart-title">
+                    <i class="fas fa-chart-line me-2"></i>Hiring Trends
+                </h5>
+            </div>
+            <div class="chart-body">
+                <canvas id="hiringTrendsChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5 class="chart-title">
+                    <i class="fas fa-chart-pie me-2"></i>Department Distribution
+                </h5>
+            </div>
+            <div class="chart-body">
+                <canvas id="departmentChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Tables and Activity -->
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="data-card">
+            <div class="data-header">
+                <h5 class="data-title">
+                    <i class="fas fa-clock me-2"></i>Recent Employees
+                </h5>
+                <a href="{% url 'employee_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="data-body">
+                {% if recent_employees %}
+                    <div class="table-responsive">
+                        <table class="table table-hover modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Hire Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for employee in recent_employees %}
+                                <tr class="table-row-animated">
+                                    <td>
+                                        <div class="employee-info">
+                                            <div class="employee-avatar">
+                                                {{ employee.first_name.0 }}{{ employee.last_name.0 }}
+                                            </div>
+                                            <div class="employee-details">
+                                                <strong>{{ employee.full_name }}</strong>
+                                                <small class="text-muted d-block">{{ employee.email }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="department-badge">{{ employee.department }}</span>
+                                    </td>
+                                    <td>{{ employee.position }}</td>
+                                    <td>
+                                        <div class="hire-date">{{ employee.hire_date|date:"M d, Y" }}</div>
+                                    </td>
+                                    <td>
+                                        {% if employee.is_active %}
+                                            <span class="status-badge status-active">Active</span>
+                                        {% else %}
+                                            <span class="status-badge status-inactive">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="{% url 'employee_detail' employee.pk %}" class="btn btn-sm btn-outline-primary" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{% url 'employee_update' employee.pk %}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No employees found</h5>
+                        <p class="text-muted">Get started by adding your first employee</p>
+                        <a href="{% url 'employee_create' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add Employee
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Quick Actions Card -->
+        <div class="action-card mb-4">
+            <div class="action-header">
+                <h5 class="action-title">
+                    <i class="fas fa-rocket me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="action-body">
+                <div class="action-grid">
+                    <a href="{% url 'employee_create' %}" class="action-item action-primary">
+                        <i class="fas fa-plus"></i>
+                        <span>Add Employee</span>
+                    </a>
+                    <a href="{% url 'employee_list' %}" class="action-item action-secondary">
+                        <i class="fas fa-list"></i>
+                        <span>View All</span>
+                    </a>
+                    <a href="/admin/" class="action-item action-tertiary" target="_blank">
+                        <i class="fas fa-cog"></i>
+                        <span>Admin Panel</span>
+                    </a>
+                    <a href="#" class="action-item action-quaternary" onclick="generateReport()">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Department Stats -->
+        <div class="stats-card">
+            <div class="stats-header">
+                <h5 class="stats-title">
+                    <i class="fas fa-building me-2"></i>Top Departments
+                </h5>
+            </div>
+            <div class="stats-body">
+                {% for dept in department_stats %}
+                <div class="stat-item">
+                    <div class="stat-info">
+                        <span class="stat-name">{{ dept.department }}</span>
+                        <span class="stat-count">{{ dept.count }} employees</span>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-progress" style="width: {% widthratio dept.count department_stats.0.count 100 %}%"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Office Information Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="office-section">
+            <div class="office-header">
+                <h2 class="office-title">
+                    <i class="fas fa-building me-2"></i>Our Office Space
+                </h2>
+                <p class="office-subtitle">Where innovation meets collaboration</p>
+            </div>
+            
+            <div class="row">
+                <!-- Office Images -->
+                <div class="col-lg-8 mb-4">
+                    <div class="office-gallery">
+                        <div class="gallery-grid">
+                            <div class="gallery-item gallery-item-large">
+                                <img src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1000&h=600&fit=crop&auto=format" alt="Modern Office Space" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Main Workspace</span>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1423666639041-f56000c27a9a?w=500&h=400&fit=crop&auto=format" alt="Meeting Room" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Conference Room</span>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=500&h=400&fit=crop&auto=format" alt="Office Lounge" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Lounge Area</span>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&h=400&fit=crop&auto=format" alt="Office Kitchen" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Kitchen & Dining</span>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=500&h=400&fit=crop&auto=format" alt="Reception Area" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Reception Area</span>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&h=400&fit=crop&auto=format" alt="Executive Office" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Executive Office</span>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=500&h=400&fit=crop&auto=format" alt="Break Room" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Break Room</span>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=500&h=400&fit=crop&auto=format" alt="Training Room" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Training Room</span>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500&h=400&fit=crop&auto=format" alt="Game Room" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Game Room</span>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=500&h=400&fit=crop&auto=format" alt="Library" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Library</span>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=500&h=400&fit=crop&auto=format" alt="Gym" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Fitness Center</span>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=500&h=400&fit=crop&auto=format" alt="Server Room" class="office-img">
+                                <div class="img-overlay">
+                                    <span class="img-caption">Server Room</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Office Specifications -->
+                <div class="col-lg-4 mb-4">
+                    <div class="office-specs">
+                        <h3 class="specs-title">Office Specifications</h3>
+                        <div class="specs-list">
+                            <div class="spec-item">
+                                <i class="fas fa-ruler-combined spec-icon"></i>
+                                <div class="spec-content">
+                                    <h4>Total Area</h4>
+                                    <p>15,000 sq ft</p>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <i class="fas fa-users spec-icon"></i>
+                                <div class="spec-content">
+                                    <h4>Capacity</h4>
+                                    <p>200+ Employees</p>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <i class="fas fa-door-open spec-icon"></i>
+                                <div class="spec-content">
+                                    <h4>Meeting Rooms</h4>
+                                    <p>12 Conference Rooms</p>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <i class="fas fa-laptop spec-icon"></i>
+                                <div class="spec-content">
+                                    <h4>Workstations</h4>
+                                    <p>150 Modern Desks</p>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <i class="fas fa-wifi spec-icon"></i>
+                                <div class="spec-content">
+                                    <h4>Connectivity</h4>
+                                    <p>High-Speed WiFi & Ethernet</p>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <i class="fas fa-parking spec-icon"></i>
+                                <div class="spec-content">
+                                    <h4>Parking</h4>
+                                    <p>100 Vehicle Spaces</p>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <i class="fas fa-leaf spec-icon"></i>
+                                <div class="spec-content">
+                                    <h4>Green Space</h4>
+                                    <p>Rooftop Garden & Terrace</p>
+                                </div>
+                            </div>
+                            <div class="spec-item">
+                                <i class="fas fa-dumbbell spec-icon"></i>
+                                <div class="spec-content">
+                                    <h4>Wellness</h4>
+                                    <p>On-site Gym & Yoga Room</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Styles -->
+<style>
+/* Enhanced Dashboard Header */
+.dashboard-header {
+    text-align: center;
+    padding: 4rem 0 2rem 0;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e8ba3 100%);
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.dashboard-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.floating-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    animation: float-particles 6s infinite ease-in-out;
+}
+
+.particle:nth-child(1) {
+    width: 20px;
+    height: 20px;
+    top: 20%;
+    left: 20%;
+    animation-delay: 0s;
+}
+
+.particle:nth-child(2) {
+    width: 15px;
+    height: 15px;
+    top: 60%;
+    left: 80%;
+    animation-delay: 2s;
+}
+
+.particle:nth-child(3) {
+    width: 25px;
+    height: 25px;
+    top: 40%;
+    left: 70%;
+    animation-delay: 4s;
+}
+
+.particle:nth-child(4) {
+    width: 12px;
+    height: 12px;
+    top: 80%;
+    left: 30%;
+    animation-delay: 1s;
+}
+
+.particle:nth-child(5) {
+    width: 18px;
+    height: 18px;
+    top: 30%;
+    left: 10%;
+    animation-delay: 3s;
+}
+
+.dashboard-icon {
+    animation: dashboard-pulse 2s infinite;
+}
+
+.dashboard-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    overflow: hidden;
+}
+
+.dashboard-wave svg {
+    width: 100%;
+    height: 100%;
+}
+
+.dashboard-title {
+    font-size: 3.5rem;
+    font-weight: 300;
+    margin-bottom: 0.5rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 10;
+    text-shadow: 0 0 40px rgba(255,255,255,0.5);
+}
+
+.dashboard-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: wordAppear 0.8s ease forwards;
+    background: linear-gradient(45deg, #ffffff, #f0f0f0, #ffffff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 30px rgba(255,255,255,0.3);
+    position: relative;
+}
+
+.dashboard-word::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+    transform: scaleX(0);
+    animation: underlineAppear 1s ease 0.8s forwards;
+}
+
+.dashboard-word:first-child {
+    font-weight: 700;
+    margin-right: 15px;
+}
+
+@keyframes wordAppear {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes underlineAppear {
+    to {
+        transform: scaleX(1);
+    }
+}
+
+.dashboard-subtitle {
+    font-size: 1.3rem;
+    opacity: 1;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #000000;
+    background: rgba(255,255,255,0.9);
+    padding: 8px 20px;
+    border-radius: 25px;
+    display: inline-block;
+    text-shadow: none;
+    position: relative;
+    z-index: 10;
+    animation: subtitleAppear 1s ease 0.6s forwards;
+    opacity: 0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+@keyframes subtitleAppear {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+}
+
+/* Metric Cards */
+.metric-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    overflow: hidden;
+    position: relative;
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.metric-card-body {
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+}
+
+.metric-icon {
+    font-size: 3rem;
+    margin-right: 1.5rem;
+    opacity: 0.8;
+}
+
+.metric-card-primary .metric-icon { color: #667eea; }
+.metric-card-success .metric-icon { color: #28a745; }
+.metric-card-warning .metric-icon { color: #ffc107; }
+.metric-card-info .metric-icon { color: #17a2b8; }
+
+.metric-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.metric-label {
+    font-size: 0.9rem;
+    color: #6c757d;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.metric-change {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.metric-change.positive { color: #28a745; }
+.metric-change.negative { color: #dc3545; }
+
+.metric-subtext {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.metric-progress .progress {
+    height: 4px;
+    background: #e9ecef;
+}
+
+/* Chart Cards */
+.chart-card, .data-card, .action-card, .stats-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.chart-header, .data-header, .action-header, .stats-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+    display: flex;
+    justify-content: between;
+    align-items: center;
+}
+
+.chart-title, .data-title, .action-title, .stats-title {
+    margin: 0;
+    font-weight: 600;
+    color: #495057;
+}
+
+.chart-body, .data-body, .action-body, .stats-body {
+    padding: 1.5rem;
+}
+
+/* Modern Table */
+.modern-table {
+    margin: 0;
+}
+
+.modern-table th {
+    border: none;
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.modern-table td {
+    border: none;
+    vertical-align: middle;
+    padding: 1rem 0.75rem;
+}
+
+.table-row-animated {
+    transition: all 0.3s ease;
+}
+
+.table-row-animated:hover {
+    background: #f8f9fa;
+    transform: scale(1.01);
+}
+
+/* Employee Info */
+.employee-info {
+    display: flex;
+    align-items: center;
+}
+
+.hire-date {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.employee-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    margin-right: 1rem;
+}
+
+.department-badge {
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.status-active {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-inactive {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* Action Grid */
+.action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.action-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    color: white;
+    font-weight: 500;
+}
+
+.action-item i {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.action-primary { background: linear-gradient(135deg, #667eea, #764ba2); }
+.action-secondary { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.action-tertiary { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+.action-quaternary { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+
+.action-item:hover {
+    transform: translateY(-3px);
+    color: white;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+/* Stats Items */
+.stat-item {
+    margin-bottom: 1.5rem;
+}
+
+.stat-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.stat-name {
+    font-weight: 500;
+    color: #495057;
+}
+
+.stat-count {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.stat-bar {
+    height: 6px;
+    background: #e9ecef;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.stat-progress {
+    height: 100%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    transition: width 1s ease;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+}
+
+/* Animations */
+@keyframes countUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float-particles {
+    0%, 100% { 
+        transform: translateY(0px) translateX(0px) scale(1);
+        opacity: 0.3;
+    }
+    33% { 
+        transform: translateY(-20px) translateX(10px) scale(1.1);
+        opacity: 0.6;
+    }
+    66% { 
+        transform: translateY(10px) translateX(-10px) scale(0.9);
+        opacity: 0.4;
+    }
+}
+
+@keyframes dashboard-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.metric-number {
+    animation: countUp 0.8s ease;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dashboard-title { font-size: 2rem; }
+    .metric-card-body { flex-direction: column; text-align: center; }
+    .metric-icon { margin-right: 0; margin-bottom: 1rem; }
+    .action-grid { grid-template-columns: 1fr; }
+}
+
+/* Office Section Styles */
+.office-section {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+
+.office-header {
+    text-align: center;
+    padding: 3rem 2rem 2rem 2rem;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid #dee2e6;
+}
+
+.office-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.office-subtitle {
+    font-size: 1.1rem;
+    color: #6c757d;
+    margin: 0;
+}
+
+.office-gallery {
+    padding: 2rem;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 200px);
+    gap: 1rem;
+    height: auto;
+}
+
+.gallery-item {
+    position: relative;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.gallery-item:hover {
+    transform: translateY(-5px);
+}
+
+.gallery-item-large {
+    grid-column: span 2;
+    grid-row: span 2;
+}
+
+.office-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.img-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+    padding: 1.5rem 1rem 1rem 1rem;
+}
+
+.img-caption {
+    color: white;
+    font-weight: 500;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.office-specs {
+    padding: 2rem;
+}
+
+.specs-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.specs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.spec-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.spec-item:hover {
+    background: #e9ecef;
+    transform: translateX(5px);
+}
+
+.spec-icon {
+    font-size: 1.5rem;
+    color: #667eea;
+    margin-right: 1rem;
+    width: 40px;
+    text-align: center;
+}
+
+.spec-content h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #495057;
+    margin: 0 0 0.25rem 0;
+}
+
+.spec-content p {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin: 0;
+}
+
+/* Office Section Responsive */
+@media (max-width: 1200px) {
+    .gallery-grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 200px);
+    }
+    
+    .gallery-item-large {
+        grid-column: span 2;
+        grid-row: span 2;
+    }
+}
+
+@media (max-width: 992px) {
+    .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(6, 200px);
+    }
+    
+    .gallery-item-large {
+        grid-column: span 2;
+        grid-row: span 2;
+    }
+}
+
+@media (max-width: 768px) {
+    .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(6, 150px);
+        gap: 0.5rem;
+    }
+    
+    .gallery-item-large {
+        grid-column: span 2;
+        grid-row: span 2;
+    }
+    
+    .office-header {
+        padding: 2rem 1rem 1.5rem 1rem;
+    }
+    
+    .office-gallery,
+    .office-specs {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .gallery-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(12, 120px);
+        gap: 0.5rem;
+    }
+    
+    .gallery-item-large {
+        grid-column: span 1;
+        grid-row: span 2;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animated counters
+    function animateCounter(element) {
+        const target = parseInt(element.getAttribute('data-target'));
+        const duration = 2000;
+        const step = target / (duration / 16);
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += step;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+            element.textContent = Math.floor(current).toLocaleString();
+        }, 16);
+    }
+    
+    // Animate all counters
+    document.querySelectorAll('.metric-number[data-target]').forEach(animateCounter);
+    
+    // Chart data from Django
+    const departmentData = {{ department_chart_data|safe }};
+    const monthlyData = {{ monthly_chart_data|safe }};
+    
+    // Department Distribution Chart
+    const deptCtx = document.getElementById('departmentChart').getContext('2d');
+    new Chart(deptCtx, {
+        type: 'doughnut',
+        data: {
+            labels: departmentData.labels,
+            datasets: [{
+                data: departmentData.data,
+                backgroundColor: [
+                    '#667eea', '#764ba2', '#f093fb', '#f5576c',
+                    '#4facfe', '#00f2fe', '#43e97b', '#38f9d7'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+    
+    // Hiring Trends Chart
+    const hiringCtx = document.getElementById('hiringTrendsChart').getContext('2d');
+    new Chart(hiringCtx, {
+        type: 'line',
+        data: {
+            labels: monthlyData.labels,
+            datasets: [{
+                label: 'New Hires',
+                data: monthlyData.data,
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#667eea',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0,0,0,0.1)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+    
+    // Animate stat bars
+    setTimeout(() => {
+        document.querySelectorAll('.stat-progress').forEach(bar => {
+            bar.style.width = bar.style.width;
+        });
+    }, 500);
+});
+
+function generateReport() {
+    alert('Report generation feature coming soon!');
+}
+</script>
+{% endblock %}

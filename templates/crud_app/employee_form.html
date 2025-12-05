@@ -1,0 +1,735 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Employee Management{% endblock %}
+
+{% block content %}
+<!-- Animated Header Section -->
+<div class="form-header-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="form-hero">
+                    <div class="form-hero-content">
+                        <div class="form-icon-wrapper">
+                            <i class="fas fa-{% if employee %}user-edit{% else %}user-plus{% endif %} form-hero-icon"></i>
+                        </div>
+                        <h1 class="form-hero-title">{{ title }}</h1>
+                        <p class="form-hero-subtitle">
+                            {% if employee %}
+                                Update employee information with ease
+                            {% else %}
+                                Welcome a new team member to your organization
+                            {% endif %}
+                        </p>
+                        <div class="form-progress-bar">
+                            <div class="progress-step active" data-step="1">Personal Info</div>
+                            <div class="progress-step" data-step="2">Employment Details</div>
+                            <div class="progress-step" data-step="3">Review & Save</div>
+                        </div>
+                    </div>
+                    <div class="form-hero-actions">
+                        <a href="{% if employee %}{% url 'employee_detail' employee.pk %}{% else %}{% url 'employee_list' %}{% endif %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-arrow-left me-2"></i>Back
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Form Container -->
+<div class="form-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="enhanced-form-card">
+                    <div class="form-card-header">
+                        <div class="form-step-indicator">
+                            <div class="step-circle active" data-step="1">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="step-line"></div>
+                            <div class="step-circle" data-step="2">
+                                <i class="fas fa-briefcase"></i>
+                            </div>
+                            <div class="step-line"></div>
+                            <div class="step-circle" data-step="3">
+                                <i class="fas fa-check"></i>
+                            </div>
+                        </div>
+                        <h3 class="form-section-title">Employee Information</h3>
+                        <p class="form-section-subtitle">Please fill in the details below</p>
+                    </div>
+                    <div class="form-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="form-steps-container">
+                        <!-- Step 1: Personal Information -->
+                        <div class="form-step active" data-step="1">
+                            <div class="step-header">
+                                <div class="step-icon">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="step-info">
+                                    <h4 class="step-title">Personal Information</h4>
+                                    <p class="step-description">Basic details about the employee</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                                    First Name <span class="text-danger">*</span>
+                                </label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.first_name.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                                    Last Name <span class="text-danger">*</span>
+                                </label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.last_name.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">
+                                    Email Address <span class="text-danger">*</span>
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.email.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.phone.id_for_label }}" class="form-label">
+                                    Phone Number
+                                </label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.phone.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-3">Employment Details</h6>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.department.id_for_label }}" class="form-label">
+                                    Department <span class="text-danger">*</span>
+                                </label>
+                                {{ form.department }}
+                                {% if form.department.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.department.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.position.id_for_label }}" class="form-label">
+                                    Position <span class="text-danger">*</span>
+                                </label>
+                                {{ form.position }}
+                                {% if form.position.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.position.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.salary.id_for_label }}" class="form-label">
+                                    Salary <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    {{ form.salary }}
+                                </div>
+                                {% if form.salary.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.salary.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.hire_date.id_for_label }}" class="form-label">
+                                    Hire Date <span class="text-danger">*</span>
+                                </label>
+                                {{ form.hire_date }}
+                                {% if form.hire_date.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.hire_date.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    {{ form.is_active }}
+                                    <label for="{{ form.is_active.id_for_label }}" class="form-check-label">
+                                        Active Employee
+                                    </label>
+                                </div>
+                                {% if form.is_active.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.is_active.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% if employee %}{% url 'employee_detail' employee.pk %}{% else %}{% url 'employee_list' %}{% endif %}" 
+                           class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>
+                            {% if employee %}Update Employee{% else %}Create Employee{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Styles -->
+<style>
+/* Form Header Section */
+.form-header-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 3rem 0;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.form-header-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+    opacity: 0.3;
+}
+
+.form-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
+
+.form-icon-wrapper {
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.form-hero-icon {
+    font-size: 4rem;
+    opacity: 0.9;
+    animation: pulse 2s infinite;
+}
+
+.form-hero-title {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.form-hero-subtitle {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin-bottom: 2rem;
+}
+
+.form-progress-bar {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.progress-step {
+    padding: 0.5rem 1rem;
+    background: rgba(255,255,255,0.2);
+    border-radius: 25px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.progress-step.active {
+    background: rgba(255,255,255,0.3);
+    box-shadow: 0 0 20px rgba(255,255,255,0.3);
+}
+
+/* Enhanced Form Card */
+.form-container {
+    margin-top: -2rem;
+    position: relative;
+    z-index: 10;
+}
+
+.enhanced-form-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    overflow: hidden;
+    border: none;
+    animation: slideUp 0.8s ease;
+}
+
+.form-card-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 2rem;
+    text-align: center;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.form-step-indicator {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.step-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #6c757d;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.step-circle.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    transform: scale(1.1);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.step-line {
+    width: 80px;
+    height: 2px;
+    background: #dee2e6;
+    margin: 0 1rem;
+}
+
+.form-section-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.form-section-subtitle {
+    color: #6c757d;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+/* Form Steps */
+.form-card-body {
+    padding: 3rem;
+}
+
+.form-step {
+    margin-bottom: 3rem;
+}
+
+.step-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 15px;
+    border-left: 4px solid #667eea;
+}
+
+.step-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin-right: 1rem;
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+.step-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.25rem;
+}
+
+.step-description {
+    color: #6c757d;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+/* Enhanced Form Fields */
+.form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+}
+
+.form-label i {
+    margin-right: 0.5rem;
+    color: #667eea;
+}
+
+.form-control, .form-select {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    background: white;
+    transform: translateY(-2px);
+}
+
+.form-control.is-valid {
+    border-color: #28a745;
+    background: #f8fff9;
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+    background: #fff8f8;
+}
+
+/* Input Groups */
+.input-group-text {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    font-weight: 600;
+}
+
+/* Enhanced Buttons */
+.btn {
+    border-radius: 25px;
+    padding: 0.75rem 2rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #6c757d, #495057);
+}
+
+.btn-outline-light {
+    border: 2px solid rgba(255,255,255,0.5);
+    color: white;
+    background: transparent;
+}
+
+.btn-outline-light:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: white;
+    color: white;
+}
+
+/* Form Animations */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-field-animated {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .form-hero {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .form-hero-title {
+        font-size: 2rem;
+    }
+    
+    .form-progress-bar {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .step-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .step-icon {
+        margin-right: 0;
+        margin-bottom: 1rem;
+    }
+    
+    .form-card-body {
+        padding: 2rem 1rem;
+    }
+}
+</style>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Enhanced form validation with animations
+    const form = document.querySelector('form');
+    const inputs = form.querySelectorAll('input, select, textarea');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    // Animate form fields on load
+    inputs.forEach((input, index) => {
+        input.parentElement.style.animationDelay = `${index * 0.1}s`;
+        input.parentElement.classList.add('form-field-animated');
+    });
+    
+    // Enhanced validation feedback
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'scale(1.02)';
+            this.parentElement.style.transition = 'transform 0.3s ease';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'scale(1)';
+            
+            if (this.checkValidity()) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+                
+                // Add success icon
+                let icon = this.parentElement.querySelector('.validation-icon');
+                if (!icon) {
+                    icon = document.createElement('i');
+                    icon.className = 'fas fa-check-circle validation-icon';
+                    icon.style.cssText = 'position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #28a745; font-size: 1.2rem;';
+                    this.parentElement.style.position = 'relative';
+                    this.parentElement.appendChild(icon);
+                }
+                icon.className = 'fas fa-check-circle validation-icon';
+                icon.style.color = '#28a745';
+            } else if (this.value) {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+                
+                // Add error icon
+                let icon = this.parentElement.querySelector('.validation-icon');
+                if (!icon) {
+                    icon = document.createElement('i');
+                    icon.className = 'fas fa-exclamation-circle validation-icon';
+                    icon.style.cssText = 'position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #dc3545; font-size: 1.2rem;';
+                    this.parentElement.style.position = 'relative';
+                    this.parentElement.appendChild(icon);
+                }
+                icon.className = 'fas fa-exclamation-circle validation-icon';
+                icon.style.color = '#dc3545';
+            }
+        });
+        
+        // Real-time validation
+        input.addEventListener('input', function() {
+            if (this.value && this.checkValidity()) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            }
+        });
+    });
+    
+    // Enhanced submit button
+    form.addEventListener('submit', function(e) {
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+        submitBtn.disabled = true;
+        
+        // Re-enable if form validation fails
+        setTimeout(() => {
+            if (!form.checkValidity()) {
+                submitBtn.innerHTML = '<i class="fas fa-save me-2"></i>{% if employee %}Update Employee{% else %}Create Employee{% endif %}';
+                submitBtn.disabled = false;
+            }
+        }, 100);
+    });
+    
+    // Progress step animation
+    function updateProgress() {
+        const steps = document.querySelectorAll('.step-circle');
+        const progressSteps = document.querySelectorAll('.progress-step');
+        
+        let completedSteps = 0;
+        const personalFields = ['first_name', 'last_name', 'email', 'phone'];
+        const employmentFields = ['department', 'position', 'salary', 'hire_date'];
+        
+        // Check personal info completion
+        const personalComplete = personalFields.every(field => {
+            const input = form.querySelector(`[name="${field}"]`);
+            return input && input.value && input.checkValidity();
+        });
+        
+        if (personalComplete) completedSteps = 1;
+        
+        // Check employment info completion
+        const employmentComplete = employmentFields.every(field => {
+            const input = form.querySelector(`[name="${field}"]`);
+            return input && input.value && input.checkValidity();
+        });
+        
+        if (employmentComplete && personalComplete) completedSteps = 2;
+        
+        // Update visual progress
+        steps.forEach((step, index) => {
+            if (index <= completedSteps) {
+                step.classList.add('active');
+            } else {
+                step.classList.remove('active');
+            }
+        });
+        
+        progressSteps.forEach((step, index) => {
+            if (index <= completedSteps) {
+                step.classList.add('active');
+            } else {
+                step.classList.remove('active');
+            }
+        });
+    }
+    
+    // Update progress on input
+    inputs.forEach(input => {
+        input.addEventListener('input', updateProgress);
+        input.addEventListener('blur', updateProgress);
+    });
+    
+    // Initial progress check
+    updateProgress();
+});
+</script>
+{% endblock %}
+{% endblock %}
